@@ -9,7 +9,7 @@ Pollen v0 proved the idea. v1 makes it something you can trust with your money.
 - The rules lived twice, once in Python and once in the dashboard, and the two
   had already drifted (the dashboard had no upgrade call). They now live only
   in `pollen/engine.py`. The dashboard renders the engine's report.
-- A full test suite, run on Python 3.9 to 3.13 on every push.
+- A full test suite, run on Python 3.10 to 3.14 on every push (3.9 checked locally).
 
 ### Honest numbers
 
