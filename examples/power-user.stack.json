@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "person": {
+    "role": "engineer",
+    "tools": ["VS Code", "Gmail"],
+    "jobs": ["code", "code review", "research"],
+    "ai_hours_per_week": 30,
+    "hour_value_usd": 90
+  },
+  "subscriptions": [
+    {
+      "name": "Claude",
+      "plan": "Max 20x",
+      "monthly_cost_usd": 200,
+      "jobs": ["code", "code review"],
+      "sessions_per_week": 25,
+      "last_used_days_ago": 0,
+      "limit_headroom": "rarely_hits",
+      "evidence": "declared",
+      "downgrade_option": {
+        "plan": "Max 5x",
+        "monthly_cost_usd": 100,
+        "note": "price the user gave, before tax"
+      },
+      "override": {
+        "decision": "Keeping the big tier through the launch crunch",
+        "revisit": "2027-02-01",
+        "decided_on": "2026-12-17"
+      }
+    },
+    {
+      "name": "Cursor",
+      "plan": "Pro",
+      "monthly_cost_usd": 20,
+      "jobs": ["code"],
+      "sessions_per_week": 4,
+      "last_used_days_ago": 3,
+      "evidence": "declared"
+    },
+    {
+      "name": "Perplexity",
+      "plan": "Pro",
+      "monthly_cost_usd": 20,
+      "jobs": ["research"],
+      "sessions_per_week": 10,
+      "last_used_days_ago": 0,
+      "limit_headroom": "hits_often",
+      "evidence": "declared",
+      "upgrade_option": {
+        "plan": "Max",
+        "monthly_cost_usd": 200,
+        "note": "price the user gave"
+      }
+    }
+  ],
+  "routing": {},
+  "dismissed_features": []
+}

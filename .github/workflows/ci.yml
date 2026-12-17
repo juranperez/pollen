@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Tests (standard library only, nothing to install)
+        run: python -m unittest -v
+      - name: Feature feed is valid
+        run: python -m pollen validate --feed features.json
+      - name: Examples are valid
+        run: |
+          for stack in examples/*.stack.json; do
+            python -m pollen validate "$stack"
+          done

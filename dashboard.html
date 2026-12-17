@@ -3,144 +3,299 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pollen — your AI stack, rebalanced</title>
+<!-- No network access at all: this page cannot upload your stack even if it wanted to. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
+<title>Pollen: your AI stack, rebalanced</title>
 <style>
-  body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:#091120; color:#f4f7fb; }
+  :root { --bg:#091120; --panel:#101c30; --line:#263652; --ink:#f4f7fb; --mute:#a0aec2;
+          --mint:#5eeabe; --amber:#fbbf24; --red:#f87171; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+         background:var(--bg); color:var(--ink); line-height:1.5; }
   main { max-width: 980px; margin: 0 auto; padding: 40px 20px 64px; }
-  .pill { display:inline-block; border:2px solid #5eeabe; color:#5eeabe; border-radius:999px;
+  .pill { display:inline-block; border:2px solid var(--mint); color:var(--mint); border-radius:999px;
           padding:4px 14px; font-weight:700; letter-spacing:.08em; font-size:13px; }
   h1 { font-size: clamp(38px, 6vw, 64px); line-height:1.05; margin:18px 0 8px; }
-  h1 span { color:#5eeabe; }
-  .sub { color:#a0aec2; font-size:19px; margin:0 0 28px; }
+  h1 span { color:var(--mint); }
+  .sub { color:var(--mute); font-size:19px; margin:0 0 28px; }
   .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:14px; }
-  .card { background:#101c30; border:1px solid #263652; border-radius:18px; padding:20px; }
-  .big { font-size:34px; font-weight:800; }
-  .small { color:#a0aec2; margin-top:4px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:20px; }
+  .big { font-size:34px; font-weight:800; font-variant-numeric: tabular-nums; }
+  .small { color:var(--mute); margin-top:4px; }
   h2 { margin:36px 0 12px; font-size:22px; }
-  .row { display:flex; justify-content:space-between; gap:16px; padding:14px 0; border-bottom:1px solid #263652; }
-  .verdict { font-weight:800; white-space:nowrap; }
-  .keep { color:#5eeabe; } .warn { color:#fbbf24; } .cancel { color:#f87171; }
-  button, label.file { background:#5eeabe; color:#091120; border:0; border-radius:999px;
-    padding:12px 20px; font-weight:800; cursor:pointer; font-size:15px; display:inline-block; }
-  label.file { background:transparent; color:#5eeabe; border:2px solid #5eeabe; }
-  input[type=file] { display:none; }
-  .actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:28px; }
-  footer { color:#a0aec2; margin-top:40px; font-size:14px; line-height:1.6; }
+  .row { display:flex; justify-content:space-between; align-items:flex-start; gap:16px;
+         padding:14px 0; border-bottom:1px solid var(--line); }
+  .row:first-child { padding-top:0; } .row:last-child { border-bottom:0; padding-bottom:0; }
+  .row > div { min-width:0; overflow-wrap:anywhere; }
+  .verdict { font-weight:800; font-size:14px; letter-spacing:.03em; text-align:right;
+             flex:0 1 auto; max-width:50%; overflow-wrap:anywhere; }
+  @media (max-width:520px) { .row { flex-direction:column; gap:6px; }
+    .verdict { max-width:none; text-align:left; } }
+  .keep { color:var(--mint); } .warn { color:var(--amber); } .cancel { color:var(--red); }
+  .tag { display:inline-block; margin-left:8px; padding:1px 8px; border:1px solid var(--line);
+         border-radius:999px; color:var(--mute); font-size:12px; font-weight:600; vertical-align:middle; }
+  .change { font-size:14px; color:var(--mute); margin-top:6px; }
+  ul.plain { margin:0; padding-left:20px; } ul.plain li { margin:4px 0; }
+  dl { margin:12px 0 0; display:grid; grid-template-columns:max-content 1fr; gap:6px 16px; }
+  dt { color:var(--mute); } dd { margin:0; }
+  button, label.file { background:var(--mint); color:var(--bg); border:2px solid var(--mint);
+    border-radius:999px; padding:12px 20px; font-weight:800; cursor:pointer; font-size:15px;
+    display:inline-block; font-family:inherit; }
+  label.file { background:transparent; color:var(--mint); }
+  button:focus-visible, label.file:focus-within, input:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+  input[type=file] { position:absolute; opacity:0; width:1px; height:1px; }
+  .actions { display:flex; gap:12px 20px; flex-wrap:wrap; align-items:center; margin-top:18px; }
+  .check { color:var(--mute); display:flex; gap:8px; align-items:center; cursor:pointer; }
+  canvas { width:100%; height:auto; border-radius:18px; border:1px solid var(--line); display:block; }
+  #status { color:var(--amber); min-height:1.5em; margin-top:12px; }
+  footer { color:var(--mute); margin-top:40px; font-size:14px; line-height:1.6; }
+  [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <main>
   <span class="pill">POLLEN</span>
   <h1>My AI stack,<br><span>rebalanced.</span></h1>
-  <p class="sub" id="roleLine">Example operator. Load your own stack.json to make it yours.</p>
+  <p class="sub" id="roleLine"></p>
 
-  <section class="grid" id="stats"></section>
+  <section class="grid" id="stats" aria-label="Spend and savings"></section>
 
-  <h2>One job each</h2>
-  <section class="card" id="routing"></section>
+  <section id="changesBlock" hidden>
+    <h2 id="changesTitle"></h2>
+    <div class="card"><ul class="plain" id="changes"></ul></div>
+  </section>
 
   <h2>This week's calls</h2>
   <section class="card" id="calls"></section>
 
+  <h2>One job each</h2>
+  <section class="card" id="routing"></section>
+
+  <section id="featureBlock" hidden>
+    <h2>New for you</h2>
+    <div class="card" id="feature"></div>
+  </section>
+
+  <h2>Share card</h2>
+  <canvas id="cardCanvas" width="1200" height="630" role="img" aria-label="Preview of your share card"></canvas>
   <div class="actions">
-    <label class="file">Load my stack.json<input type="file" id="file" accept=".json"></label>
-    <button id="share">Download share card</button>
+    <button id="share" type="button">Download share card</button>
+    <label class="check"><input type="checkbox" id="hideNames"> Hide tool names on the card</label>
+    <label class="file">Load another report<input type="file" id="file" accept=".json,application/json"></label>
   </div>
+  <p id="status" role="status" aria-live="polite"></p>
 
   <footer>
-    Local-first: this page runs entirely in your browser. Nothing is uploaded.
-    Numbers are labelled by evidence in your stack file. Cloud app usage cannot
-    be measured, so Pollen never invents it.
+    Local-first: this page is one file with your report inside it. It has no network
+    access, so nothing can be uploaded. Every call shows its evidence tier. Usage
+    inside cloud apps cannot be measured, so Pollen never invents it.
+    <span id="stamp"></span>
   </footer>
 </main>
+<script id="pollen-report" type="application/json">{"pollen_version": "1.0.0", "schema_version": 1, "generated_on": "2026-12-17", "role": "founder / operator", "spend": {"known_monthly_usd": 120, "priced_subscriptions": 4, "unpriced_subscriptions": 0}, "savings": {"firm_monthly_usd": 40, "firm_yearly_usd": 480, "firm_pct_of_known_spend": 33, "possible_monthly_usd": 0, "possible_yearly_usd": 0}, "calls": [{"name": "ChatGPT", "plan": "Plus", "monthly_cost_usd": 40, "evidence": "declared", "verdict": "CANCEL CANDIDATE", "why": "$40/mo, barely used (0.5 sessions/wk, last used 16 days ago). Cancel and keep $480/yr.", "would_change": "Using it at least weekly for a job no other AI owns.", "firm_saving_monthly_usd": 40, "possible_saving_monthly_usd": 0}, {"name": "Gemini", "plan": "AI Pro", "monthly_cost_usd": 20, "evidence": "declared", "verdict": "OVERLAP", "why": "Hand deep writing to Claude. It still owns research and images; check whether a cheaper tier covers that.", "would_change": "One owner per job, recorded under routing in stack.json.", "firm_saving_monthly_usd": 0, "possible_saving_monthly_usd": 0}, {"name": "Muse", "plan": "personal agent", "monthly_cost_usd": 40, "evidence": "declared", "verdict": "KEEP", "why": "$40/mo, owns life ops, memory and follow-through.", "would_change": "Going two weeks unused, or another AI taking over its jobs.", "firm_saving_monthly_usd": 0, "possible_saving_monthly_usd": 0}, {"name": "Claude", "plan": "Pro", "monthly_cost_usd": 20, "evidence": "declared", "verdict": "KEEP", "why": "$20/mo, owns deep writing and code review. Gemini also claims deep writing, but this is the owner.", "would_change": "Going two weeks unused, or another AI taking over its jobs.", "firm_saving_monthly_usd": 0, "possible_saving_monthly_usd": 0}], "routing": [{"job": "life ops", "owner": "Muse", "decided_by": "only claimant", "claimed_by": ["Muse"], "also_claimed_by": [], "contested": false, "owner_verdict": "KEEP"}, {"job": "memory", "owner": "Muse", "decided_by": "only claimant", "claimed_by": ["Muse"], "also_claimed_by": [], "contested": false, "owner_verdict": "KEEP"}, {"job": "follow-through", "owner": "Muse", "decided_by": "only claimant", "claimed_by": ["Muse"], "also_claimed_by": [], "contested": false, "owner_verdict": "KEEP"}, {"job": "deep writing", "owner": "Claude", "decided_by": "most used", "claimed_by": ["Claude", "Gemini"], "also_claimed_by": ["Gemini"], "contested": true, "owner_verdict": "KEEP"}, {"job": "code review", "owner": "Claude", "decided_by": "only claimant", "claimed_by": ["Claude"], "also_claimed_by": [], "contested": false, "owner_verdict": "KEEP"}, {"job": "research", "owner": "Gemini", "decided_by": "only claimant", "claimed_by": ["Gemini"], "also_claimed_by": [], "contested": false, "owner_verdict": "OVERLAP"}, {"job": "images", "owner": "Gemini", "decided_by": "only claimant", "claimed_by": ["Gemini"], "also_claimed_by": [], "contested": false, "owner_verdict": "OVERLAP"}, {"job": "hands-on Mac tasks", "owner": "ChatGPT", "decided_by": "only claimant", "claimed_by": ["ChatGPT"], "also_claimed_by": [], "contested": false, "owner_verdict": "CANCEL CANDIDATE"}, {"job": "voice", "owner": "ChatGPT", "decided_by": "only claimant", "claimed_by": ["ChatGPT"], "also_claimed_by": [], "contested": false, "owner_verdict": "CANCEL CANDIDATE"}], "feature": {"name": "ChatGPT Skydive", "vendor": "OpenAI", "launched": "2026-12-14", "what": "Real-time Mac control in the ChatGPT desktop app. It watches your screen and clicks, types and navigates while you talk or type.", "cost": "Included for Pro (outside UK/EEA/Switzerland) and Business Premium. Draws on existing ChatGPT/Codex usage limits, roughly 5 hrs/week on Pro 100 at default speed, so heavy use eats the whole allowance.", "break_even": "Worth it if hands-on Mac tasks eat 2+ hours a week and you already pay for an eligible plan. Skip if your work is mostly writing, research or code inside one app.", "source": "OpenAI launch post, 2026-12-14", "source_url": null, "matched_jobs": ["hands-on Mac tasks"], "matched_role": true, "product": "ChatGPT", "in_your_stack": "ChatGPT", "heads_up": "This lives in ChatGPT, which Pollen flagged as CANCEL CANDIDATE. Try it this week before you decide."}, "changes": null}</script>
 <script>
-const EXAMPLE = {
-  person: { role: "founder / operator" },
-  subscriptions: [
-    { name:"Muse", monthly_cost_usd:40, jobs:["life ops","memory","follow-through"], sessions_per_week:14, last_used_days_ago:0 },
-    { name:"Claude", monthly_cost_usd:20, jobs:["deep writing","code review"], sessions_per_week:7, last_used_days_ago:1 },
-    { name:"Gemini", monthly_cost_usd:20, jobs:["research","images","deep writing"], sessions_per_week:3, last_used_days_ago:2 },
-    { name:"ChatGPT", monthly_cost_usd:40, jobs:["hands-on Mac tasks","voice"], sessions_per_week:0.5, last_used_days_ago:16 }
-  ]
-};
-let stack = EXAMPLE;
+"use strict";
+// This page only renders. Every rule lives in the Python engine (pollen/engine.py),
+// so the dashboard and the command line cannot disagree.
+let report = JSON.parse(document.getElementById("pollen-report").textContent);
 
-function analyse(stack) {
-  const subs = stack.subscriptions || [];
-  const known = subs.filter(s => typeof s.monthly_cost_usd === "number");
-  const total = known.reduce((a,s) => a + s.monthly_cost_usd, 0);
-  const owners = {};
-  subs.forEach(s => (s.jobs||[]).forEach(j => { (owners[j] ||= []).push(s.name); }));
-  const overlaps = Object.fromEntries(Object.entries(owners).filter(([,o]) => o.length > 1));
-  let waste = 0;
-  const calls = subs.map(s => {
-    const cost = s.monthly_cost_usd;
-    const shared = (s.jobs||[]).filter(j => overlaps[j]);
-    const dormant = (s.last_used_days_ago >= 14) || (typeof s.sessions_per_week === "number" && s.sessions_per_week < 1);
-    if (s.override && s.override.decision) return [s.name, "KEEP (YOUR CALL)", "keep",
-      `Pollen flagged this, you decided: ${s.override.decision}` +
-      (s.override.revisit ? ` Revisit ${s.override.revisit}, not before.` : "") +
-      " No saving counted, no re-nagging."];
-    if (dormant && cost) { waste += cost; return [s.name, "CANCEL CANDIDATE", "cancel",
-      `Paid $${cost}/mo, barely used. Saving if cancelled: $${cost*12}/yr.`]; }
-    const down = s.downgrade_option || {};
-    if (cost && ["rarely_hits","never_hits"].includes(s.limit_headroom) &&
-        typeof down.monthly_cost_usd === "number" && down.monthly_cost_usd < cost) {
-      const saving = cost - down.monthly_cost_usd; waste += saving;
-      return [s.name, "DOWNGRADE", "warn",
-        `Paid $${cost}/mo, rarely hits limits. ${down.plan || "Lower tier"} at $${down.monthly_cost_usd}/mo saves $${saving}/mo, $${saving*12}/yr.`]; }
-    if (cost && ["rarely_hits","never_hits"].includes(s.limit_headroom))
-      return [s.name, "CHECK DOWNGRADE", "warn",
-        `Paid $${cost}/mo, rarely hits limits. No lower-tier price recorded, so no saving claimed yet.`];
-    if (shared.length) { const ownersAll = subs.filter(o => shared.some(j => (o.jobs||[]).includes(j)));
-      const primary = ownersAll.reduce((a,b) => (b.sessions_per_week||0) > (a.sessions_per_week||0) ? b : a);
-      if (cost && s.name !== primary.name) waste += cost/2; return [s.name, "OVERLAP", "warn",
-      `Shares ${shared.join(", ")} with another paid AI. One owner per job.`]; }
-    if (cost == null) return [s.name, "PRICE UNKNOWN", "warn",
-      "No price declared, so no saving is claimed."];
-    return [s.name, "KEEP", "keep", `$${cost}/mo, owns ${(s.jobs||[]).join(", ")}, no overlap.`];
-  });
-  return { subs, total, waste, calls };
+const $ = id => document.getElementById(id);
+const money = v => "$" + (Number.isInteger(v) ? v.toLocaleString("en-US")
+  : v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const tone = v => v.startsWith("KEEP") ? "keep"
+  : ["CANCEL CANDIDATE", "REDUNDANT", "NO JOB"].includes(v) ? "cancel" : "warn";
+
+// All stack text goes in through textContent, never as HTML.
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
 }
+function fill(node, children) { node.replaceChildren(...children); }
 
 function render() {
-  const { subs, total, waste, calls } = analyse(stack);
-  document.getElementById("roleLine").textContent =
-    `${stack.person?.role || "Your stack"} · ${subs.length} AIs · one job each`;
-  const pct = total ? Math.round(100 * waste / total) : 0;
-  document.getElementById("stats").innerHTML = [
-    [`$${total}/mo`, "known spend"],
-    [`$${waste}/mo`, `saving on the table (${pct}%)`],
-    [`$${waste*12}/yr`, "back in pocket if fixed"]
-  ].map(([b,s]) => `<div class="card"><div class="big">${b}</div><div class="small">${s}</div></div>`).join("");
-  document.getElementById("routing").innerHTML = subs.map(s =>
-    `<div class="row"><strong>${s.name}</strong><span class="small">${(s.jobs||[]).join(" · ")}</span></div>`).join("");
-  document.getElementById("calls").innerHTML = calls.map(([n,v,c,why]) =>
-    `<div class="row"><div><strong>${n}</strong><div class="small">${why}</div></div>` +
-    `<span class="verdict ${c}">${v}</span></div>`).join("");
+  const { spend, savings, calls, routing, feature, changes } = report;
+  const n = calls.length;
+  $("roleLine").textContent = `${report.role || "Your stack"} · ${n} AI${n === 1 ? "" : "s"} · week of ${report.generated_on}`;
+
+  const stats = [];
+  if (spend.known_monthly_usd == null) {
+    stats.push(["Unknown", "spend: no prices on record yet"]);
+  } else {
+    stats.push([`${money(spend.known_monthly_usd)}/mo`,
+      "known spend" + (spend.unpriced_subscriptions ? `, ${spend.unpriced_subscriptions} unpriced` : "")]);
+    stats.push([`${money(savings.firm_monthly_usd)}/mo`,
+      savings.firm_monthly_usd ? `firm saving (${savings.firm_pct_of_known_spend}% of spend)` : "firm saving this week"]);
+    stats.push([`${money(savings.firm_yearly_usd)}/yr`, "back in pocket if you act"]);
+    if (savings.possible_monthly_usd) stats.push([`+${money(savings.possible_monthly_usd)}/mo`,
+      "possible, once you settle routing"]);
+  }
+  fill($("stats"), stats.map(([big, small]) => {
+    const card = el("div", "card");
+    card.append(el("div", "big", big), el("div", "small", small));
+    return card;
+  }));
+
+  $("changesBlock").hidden = !changes;
+  if (changes) {
+    $("changesTitle").textContent = `What changed since ${changes.since}`;
+    const lines = changes.lines.length ? changes.lines : ["Nothing. Same calls as last time."];
+    fill($("changes"), lines.map(line => el("li", "", line)));
+  }
+
+  fill($("calls"), calls.length ? calls.map(call => {
+    const row = el("div", "row"), left = el("div");
+    const head = el("strong", "", call.name);
+    left.append(head, el("span", "tag", call.evidence), el("div", "small", call.why),
+      el("div", "change", `What would change this: ${call.would_change}`));
+    row.append(left, el("span", `verdict ${tone(call.verdict)}`, call.verdict));
+    return row;
+  }) : [el("div", "small", "No subscriptions on record yet.")]);
+
+  fill($("routing"), routing.length ? routing.map(route => {
+    const row = el("div", "row"), left = el("div");
+    left.append(el("strong", "", route.job));
+    const notes = [];
+    if (route.decided_by === "you") notes.push("your call");
+    if (route.owner && route.also_claimed_by.length) notes.push(`also claimed by ${route.also_claimed_by.join(", ")}`);
+    if (!route.owner) notes.push(`claimed by ${route.claimed_by.join(", ")}: pick one`);
+    if (["CANCEL CANDIDATE", "REDUNDANT", "NO JOB"].includes(route.owner_verdict))
+      notes.push(`needs a new owner if you drop ${route.owner}`);
+    if (notes.length) left.append(el("div", "small", notes.join(" · ")));
+    row.append(left, el("span", `verdict ${route.owner ? "keep" : "warn"}`, route.owner || "UNDECIDED"));
+    return row;
+  }) : [el("div", "small", "No jobs on record yet.")]);
+
+  $("featureBlock").hidden = !feature;
+  if (feature) {
+    const dl = el("dl");
+    const rows = [["What it is", feature.what], ["Cost", feature.cost],
+      ["Break-even", feature.break_even], ["Source", feature.source]];
+    if (feature.heads_up) rows.push(["Heads up", feature.heads_up]);
+    rows.forEach(([k, v]) => dl.append(el("dt", "", k), el("dd", "", v)));
+    fill($("feature"), [
+      el("strong", "", `${feature.name} (${feature.vendor}, launched ${feature.launched})`),
+      el("div", "small", `Fits your job: ${feature.matched_jobs.join(", ")}`), dl]);
+  }
+
+  $("stamp").textContent = ` Pollen ${report.pollen_version}.`;
+  drawCard();
 }
 
-document.getElementById("file").addEventListener("change", async e => {
-  const f = e.target.files[0]; if (!f) return;
-  stack = JSON.parse(await f.text()); render();
-});
+// ---- Share card -----------------------------------------------------------
+function fit(x, text, maxWidth) {
+  if (x.measureText(text).width <= maxWidth) return text;
+  while (text.length > 1 && x.measureText(text + "…").width > maxWidth) text = text.slice(0, -1);
+  return text.trimEnd() + "…";
+}
+function shrink(x, text, maxWidth, weight, size, font) {
+  for (; size > 16; size -= 2) { x.font = font(weight, size); if (x.measureText(text).width <= maxWidth) break; }
+  return text;
+}
+function box(x, left, top, w, h, r) {
+  x.beginPath(); x.moveTo(left + r, top);
+  x.arcTo(left + w, top, left + w, top + h, r); x.arcTo(left + w, top + h, left, top + h, r);
+  x.arcTo(left, top + h, left, top, r); x.arcTo(left, top, left + w, top, r); x.closePath();
+  x.fillStyle = "#101c30"; x.fill(); x.strokeStyle = "#263652"; x.lineWidth = 2; x.stroke();
+}
+function summary(calls) {
+  const count = pick => calls.filter(c => pick.includes(c.verdict)).length;
+  const cut = count(["CANCEL CANDIDATE", "DOWNGRADE", "REDUNDANT", "NO JOB"]);
+  const settle = count(["OVERLAP", "CHECK DOWNGRADE", "UPGRADE CANDIDATE", "CHECK UPGRADE", "PRICE UNKNOWN"]);
+  const keep = count(["KEEP", "KEEP (YOUR CALL)"]);
+  const parts = [];
+  if (cut) parts.push(`${cut} to cut`);
+  if (settle) parts.push(`${settle} to settle`);
+  if (keep) parts.push(`${keep} to keep`);
+  return parts.length ? `This week: ${parts.join(", ")}.` : "This week: nothing on record yet.";
+}
+function drawCard() {
+  const c = $("cardCanvas"), x = c.getContext("2d");
+  const { spend, savings, calls, routing } = report;
+  const hide = $("hideNames").checked;
+  const font = (weight, size) => `${weight} ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  x.fillStyle = "#091120"; x.fillRect(0, 0, 1200, 630);
+  x.textBaseline = "alphabetic";
 
-document.getElementById("share").addEventListener("click", () => {
-  const { subs, total, waste } = analyse(stack);
-  const c = document.createElement("canvas"); c.width = 1200; c.height = 630;
-  const x = c.getContext("2d");
-  x.fillStyle = "#091120"; x.fillRect(0,0,1200,630);
-  x.fillStyle = "#5eeabe"; x.font = "bold 28px system-ui"; x.fillText("POLLEN", 56, 80);
-  x.fillStyle = "#f4f7fb"; x.font = "bold 72px system-ui";
-  x.fillText("My AI stack,", 56, 190);
-  x.fillStyle = "#5eeabe"; x.fillText("rebalanced.", 56, 272);
-  x.fillStyle = "#f4f7fb"; x.font = "34px system-ui";
-  x.fillText(`${subs.length} AIs · $${total}/mo · $${waste}/mo saving found`, 56, 380);
-  x.fillStyle = "#a0aec2"; x.font = "28px system-ui";
-  x.fillText(subs.map(s => s.name).join(" · ") + " — one job each", 56, 440);
-  x.fillText("Your AI stack, rebalanced weekly.", 56, 540);
-  const a = document.createElement("a");
-  a.download = "pollen-share-card.png"; a.href = c.toDataURL("image/png"); a.click();
+  x.font = font(700, 22); x.strokeStyle = "#5eeabe"; x.lineWidth = 2;
+  x.beginPath(); x.roundRect ? x.roundRect(56, 44, 110, 38, 19) : x.rect(56, 44, 110, 38); x.stroke();
+  x.fillStyle = "#5eeabe"; x.fillText("POLLEN", 71, 71);
+
+  x.fillStyle = "#f4f7fb"; x.font = font(800, 72); x.fillText("My AI stack,", 56, 178);
+  x.fillStyle = "#5eeabe"; x.fillText("rebalanced.", 56, 254);
+
+  const n = calls.length;
+  x.fillStyle = "#f4f7fb"; x.font = font(400, 32);
+  x.fillText(`${n} AI${n === 1 ? "" : "s"}. One job each.`, 56, 314);
+  x.fillStyle = "#a0aec2"; x.font = font(400, 28);
+  x.fillText(savings.firm_monthly_usd ? "Found what I was paying for and not using."
+    : "Nothing to cut this week.", 56, 354);
+
+  const tiles = spend.known_monthly_usd == null ? [["Unknown", "spend, no prices yet"]] : [
+    [`${money(Math.round(spend.known_monthly_usd))}/mo`, "known spend"],
+    [`${money(Math.round(savings.firm_monthly_usd))}/mo`, "firm saving"],
+    [`${money(Math.round(savings.firm_yearly_usd))}/yr`, "back in pocket"]];
+  tiles.forEach(([big, small], i) => {
+    const left = 56 + i * 212;
+    box(x, left, 388, 196, 104, 16);
+    x.fillStyle = "#f4f7fb"; x.fillText(shrink(x, big, 164, 800, 32, font), left + 18, 434);
+    x.fillStyle = "#a0aec2"; x.font = font(400, 20); x.fillText(small, left + 18, 468);
+  });
+
+  x.fillStyle = "#f4f7fb"; x.font = font(700, 26); x.fillText(fit(x, summary(calls), 620), 56, 548);
+  x.fillStyle = "#a0aec2"; x.font = font(400, 22);
+  x.fillText("Your AI stack, rebalanced weekly. github.com/juranperez/pollen", 56, 586);
+
+  // Right panel: who owns what.
+  const shown = calls.slice().sort((a, b) => a.name.localeCompare(b.name)).slice(0, 5);
+  const rowH = 64, panelH = 70 + shown.length * rowH + (calls.length > shown.length ? 34 : 0);
+  const top = Math.max(44, 586 - panelH);
+  box(x, 724, top, 420, panelH, 22);
+  x.fillStyle = "#5eeabe"; x.font = font(700, 18); x.fillText("ONE JOB EACH", 752, top + 42);
+  shown.forEach((call, i) => {
+    const y = top + 84 + i * rowH;
+    const owned = routing.filter(r => r.owner === call.name).map(r => r.job);
+    x.fillStyle = tone(call.verdict) === "keep" ? "#5eeabe" : tone(call.verdict) === "cancel" ? "#f87171" : "#fbbf24";
+    x.beginPath(); x.arc(760, y - 9, 7, 0, Math.PI * 2); x.fill();
+    x.fillStyle = "#f4f7fb"; x.font = font(700, 26);
+    x.fillText(fit(x, hide ? `AI ${i + 1}` : call.name, 340), 782, y);
+    x.fillStyle = "#a0aec2"; x.font = font(400, 20);
+    x.fillText(fit(x, owned.length ? owned.slice(0, 2).join(" + ") + (owned.length > 2 ? " + more" : "")
+      : "no job of its own", 340), 782, y + 27);
+  });
+  if (calls.length > shown.length) {
+    x.fillStyle = "#a0aec2"; x.font = font(400, 20);
+    x.fillText(`and ${calls.length - shown.length} more`, 782, top + panelH - 22);
+  }
+}
+
+$("hideNames").addEventListener("change", drawCard);
+$("share").addEventListener("click", () => {
+  $("cardCanvas").toBlob(blob => {
+    const a = document.createElement("a");
+    a.download = "pollen-share-card.png"; a.href = URL.createObjectURL(blob);
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $("status").textContent = "Share card downloaded. Pollen never posts it for you.";
+  }, "image/png");
+});
+$("file").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data && Array.isArray(data.subscriptions)) {
+      $("status").textContent = "That is a stack file, not a report. Run: python3 -m pollen dashboard stack.json";
+    } else if (data && Array.isArray(data.calls) && data.savings && data.spend && Array.isArray(data.routing)) {
+      report = data; render();
+      $("status").textContent = `Loaded ${file.name}.`;
+    } else {
+      $("status").textContent = "That file is not a Pollen report. Make one with: python3 -m pollen report stack.json --json";
+    }
+  } catch (err) {
+    $("status").textContent = `Could not read ${file.name}: it is not valid JSON.`;
+  }
+  event.target.value = "";
 });
 
 render();

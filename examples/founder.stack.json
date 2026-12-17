@@ -1,1 +1,60 @@
-{"person":{"ai_hours_per_week":null,"role":"operator / founder","tools":["Gmail"]},"subscriptions":[{"evidence":"declared","jobs":["life ops","memory","follow-through"],"last_used_days_ago":0,"monthly_cost_usd":null,"name":"Muse","plan":"Meta personal agent","sessions_per_week":null},{"evidence":"declared","jobs":["deep writing","code"],"last_used_days_ago":null,"monthly_cost_usd":null,"name":"Claude","plan":null,"sessions_per_week":null},{"evidence":"declared","jobs":["research","images"],"last_used_days_ago":null,"monthly_cost_usd":null,"name":"Gemini","plan":"AI Pro","sessions_per_week":null},{"evidence":"declared","jobs":["hands-on Mac tasks"],"last_used_days_ago":null,"monthly_cost_usd":null,"name":"ChatGPT","plan":null,"sessions_per_week":null}]}
+{
+  "schema_version": 1,
+  "person": {
+    "ai_hours_per_week": null,
+    "role": "operator / founder",
+    "tools": [
+      "Gmail"
+    ]
+  },
+  "subscriptions": [
+    {
+      "evidence": "declared",
+      "jobs": [
+        "life ops",
+        "memory",
+        "follow-through"
+      ],
+      "last_used_days_ago": 0,
+      "monthly_cost_usd": null,
+      "name": "Muse",
+      "plan": "Meta personal agent",
+      "sessions_per_week": null
+    },
+    {
+      "evidence": "declared",
+      "jobs": [
+        "deep writing",
+        "code"
+      ],
+      "last_used_days_ago": null,
+      "monthly_cost_usd": null,
+      "name": "Claude",
+      "plan": null,
+      "sessions_per_week": null
+    },
+    {
+      "evidence": "declared",
+      "jobs": [
+        "research",
+        "images"
+      ],
+      "last_used_days_ago": null,
+      "monthly_cost_usd": null,
+      "name": "Gemini",
+      "plan": "AI Pro",
+      "sessions_per_week": null
+    },
+    {
+      "evidence": "declared",
+      "jobs": [
+        "hands-on Mac tasks"
+      ],
+      "last_used_days_ago": null,
+      "monthly_cost_usd": null,
+      "name": "ChatGPT",
+      "plan": null,
+      "sessions_per_week": null
+    }
+  ]
+}

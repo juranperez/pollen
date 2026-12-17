@@ -1,1 +1,72 @@
-{"archetypes":[{"role":"graphic designer","tools":["Figma","Gmail"],"typical_jobs":["image generation","client writing","file wrangling"],"watch_outs":["paying for two image tools","hands-on app work that voice control could absorb"]},{"role":"founder / operator","tools":["Gmail","Excel","Google Docs"],"typical_jobs":["life ops","deep writing","research","follow-through"],"watch_outs":["four general chatbots, no job owners","a dormant seat kept for one feature"]},{"role":"professor","tools":["Outlook","Word","LMS"],"typical_jobs":["lecture prep","grading feedback","literature research"],"watch_outs":["institutional licence plus a personal duplicate","research tool overlap"]},{"role":"salesperson","tools":["Outlook","CRM","LinkedIn"],"typical_jobs":["outreach drafts","call notes","account research"],"watch_outs":["paying for writing help in three places","no owner for follow-up"]}]}
+{
+  "archetypes": [
+    {
+      "role": "graphic designer",
+      "tools": [
+        "Figma",
+        "Gmail"
+      ],
+      "typical_jobs": [
+        "image generation",
+        "client writing",
+        "file wrangling"
+      ],
+      "watch_outs": [
+        "paying for two image tools",
+        "hands-on app work that voice control could absorb"
+      ]
+    },
+    {
+      "role": "founder / operator",
+      "tools": [
+        "Gmail",
+        "Excel",
+        "Google Docs"
+      ],
+      "typical_jobs": [
+        "life ops",
+        "deep writing",
+        "research",
+        "follow-through"
+      ],
+      "watch_outs": [
+        "four general chatbots, no job owners",
+        "a dormant seat kept for one feature"
+      ]
+    },
+    {
+      "role": "professor",
+      "tools": [
+        "Outlook",
+        "Word",
+        "LMS"
+      ],
+      "typical_jobs": [
+        "lecture prep",
+        "grading feedback",
+        "literature research"
+      ],
+      "watch_outs": [
+        "institutional licence plus a personal duplicate",
+        "research tool overlap"
+      ]
+    },
+    {
+      "role": "salesperson",
+      "tools": [
+        "Outlook",
+        "CRM",
+        "LinkedIn"
+      ],
+      "typical_jobs": [
+        "outreach drafts",
+        "call notes",
+        "account research"
+      ],
+      "watch_outs": [
+        "paying for writing help in three places",
+        "no owner for follow-up"
+      ]
+    }
+  ]
+}

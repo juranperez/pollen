@@ -1,0 +1,16 @@
+{
+  "features": [
+    {
+      "name": "ChatGPT Skydive",
+      "vendor": "OpenAI",
+      "product": "ChatGPT",
+      "launched": "2026-12-14",
+      "what": "Real-time Mac control in the ChatGPT desktop app. It watches your screen and clicks, types and navigates while you talk or type.",
+      "helps_roles": ["graphic designer", "operator", "founder", "video editor"],
+      "helps_jobs": ["hands-on Mac tasks", "file wrangling", "app hopping"],
+      "cost": "Included for Pro (outside UK/EEA/Switzerland) and Business Premium. Draws on existing ChatGPT/Codex usage limits, roughly 5 hrs/week on Pro 100 at default speed, so heavy use eats the whole allowance.",
+      "break_even": "Worth it if hands-on Mac tasks eat 2+ hours a week and you already pay for an eligible plan. Skip if your work is mostly writing, research or code inside one app.",
+      "source": "OpenAI launch post, 2026-12-14"
+    }
+  ]
+}

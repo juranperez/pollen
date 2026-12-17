@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/juranperez/pollen/schema/stack.schema.json",
+  "title": "Pollen stack",
+  "description": "One person's AI stack. Editor support only; `python3 -m pollen validate` is the authority.",
+  "type": "object",
+  "required": ["subscriptions"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": { "type": ["string", "null"] },
+        "tools": { "type": "array", "items": { "type": "string" } },
+        "jobs": { "type": "array", "items": { "type": "string" }, "description": "Recurring weekly jobs, including ones no AI does yet." },
+        "ai_hours_per_week": { "type": ["number", "null"], "minimum": 0 },
+        "hour_value_usd": { "type": ["number", "null"], "minimum": 0, "description": "What an hour of your time is worth. Used only for upgrade break-even." }
+      }
+    },
+    "subscriptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "plan": { "type": ["string", "null"] },
+          "monthly_cost_usd": { "type": ["number", "null"], "minimum": 0, "description": "null when unknown. Never guess." },
+          "jobs": { "type": "array", "items": { "type": "string" } },
+          "sessions_per_week": { "type": ["number", "null"], "minimum": 0 },
+          "last_used_days_ago": { "type": ["number", "null"], "minimum": 0 },
+          "limit_headroom": { "enum": ["hits_often", "sometimes", "rarely_hits", "never_hits", null] },
+          "evidence": { "enum": ["measured", "declared", "inferred"] },
+          "renews_on": { "type": ["string", "null"], "format": "date" },
+          "downgrade_option": { "$ref": "#/$defs/option" },
+          "upgrade_option": { "$ref": "#/$defs/option" },
+          "override": {
+            "type": "object",
+            "required": ["decision"],
+            "additionalProperties": false,
+            "properties": {
+              "decision": { "type": "string", "minLength": 1 },
+              "revisit": { "type": ["string", "null"], "format": "date" },
+              "decided_on": { "type": "string", "format": "date" }
+            }
+          }
+        }
+      }
+    },
+    "routing": {
+      "type": "object",
+      "description": "Your decisions: job name to the subscription that owns it.",
+      "additionalProperties": { "type": "string" }
+    },
+    "dismissed_features": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "option": {
+      "type": "object",
+      "required": ["monthly_cost_usd"],
+      "additionalProperties": false,
+      "properties": {
+        "plan": { "type": "string" },
+        "monthly_cost_usd": { "type": "number", "minimum": 0 },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

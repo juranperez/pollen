@@ -1,4 +1,10 @@
-stack.json
+# Your own data never belongs in git.
+/stack.json
 *.local.json
+*.history.jsonl
+pollen-dashboard.html
+pollen-share-card.png
+
 __pycache__/
+*.pyc
 .DS_Store
